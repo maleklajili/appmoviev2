@@ -1,0 +1,71 @@
+/* Conteneur principal */
+ion-content {
+  --background: none;
+  background: url('/assets/5c20e0d137a40458fdad92e60b5fdada.jpg') center/cover no-repeat;
+  position: relative;
+}
+
+/* Overlay sombre */
+ion-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  z-index: 0;
+}
+
+/* Formulaire centré horizontalement et légèrement en haut */
+.form-wrapper {
+  position: relative;
+  z-index: 1;
+  margin: 80px auto 0 auto; /* décale vers le haut et centre horizontalement */
+  width: 90%;
+  max-width: 400px;
+  padding: 25px 20px;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+}
+
+/* Champs du formulaire */
+ion-item {
+  --background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  --color: #fff;
+  margin-top: 10px;
+}
+
+ion-label {
+  color: #ff8c00;
+  font-weight: 500;
+}
+
+ion-input {
+  color: #fff;
+}
+
+/* Boutons */
+ion-button {
+  margin-top: 18px;
+  --background: linear-gradient(135deg, #ff8c00, #ff5500);
+  border-radius: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Titres */
+ion-header ion-title {
+  color: #f5f2f0;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #ff8c00;
+  border-radius: 10px;
+}

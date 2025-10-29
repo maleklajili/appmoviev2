@@ -1,20 +1,27 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-tabs>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <ion-tab-bar slot="bottom">
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
-  </div>
-</ion-content>
+    <ion-tab-button tab="playlist" routerLink="playlist">
+      <ion-icon [icon]="list"></ion-icon>
+      <ion-label>Playlist</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="favorites" routerLink="favorites">
+      <ion-icon [icon]="heart"></ion-icon>
+      <ion-label>Favoris</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="matching" routerLink="matching">
+      <ion-icon name="people"></ion-icon>
+      <ion-label>Matching</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="profile" routerLink="profile">
+      <ion-icon [icon]="person"></ion-icon>
+      <ion-label>Profil</ion-label>
+    </ion-tab-button>
+
+  </ion-tab-bar>
+
+</ion-tabs>

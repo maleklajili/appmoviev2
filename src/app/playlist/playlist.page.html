@@ -1,0 +1,58 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title class="ion-text-center"> Playlist</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content class="ion-padding">
+  <!-- 🔎 Barre de recherche -->
+  <ion-searchbar
+    placeholder="Rechercher un film..."
+    [(ngModel)]="searchTerm"
+    (ionInput)="filterMovies()"
+  ></ion-searchbar>
+
+  <!-- 🧩 Filtre par catégorie -->
+  <ion-item>
+    <ion-label>Catégorie</ion-label>
+    <ion-select
+      placeholder="Toutes"
+      [(ngModel)]="selectedCategory"
+      (ionChange)="filterMovies()"
+      interface="popover"
+    >
+      <ion-select-option value="">Toutes</ion-select-option>
+      <ion-select-option
+        *ngFor="let cat of categories"
+        [value]="cat"
+        style="color: black;"
+      >
+        {{ cat }}
+      </ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <!-- 🎞️ Liste des films -->
+  <ion-list>
+    <ion-item *ngFor="let movie of filteredPlaylist">
+      <ion-img
+        [src]="movie.imageUrl"
+        slot="start"
+        style="width: 60px; height: 80px; object-fit: cover;"
+      ></ion-img>
+
+      <ion-label>
+        <h2>{{ movie.title }}</h2>
+        <p>{{ movie.genre?.join(', ') }}</p>
+      </ion-label>
+
+      <ion-icon
+        slot="end"
+        [name]="isFavorite(movie) ? 'heart' : 'heart-outline'"
+        [color]="isFavorite(movie) ? 'danger' : 'medium'"
+        (click)="toggleFavorite(movie); $event.stopPropagation()"
+      ></ion-icon>
+    </ion-item>
+  </ion-list>
+</ion-content>

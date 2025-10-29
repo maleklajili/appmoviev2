@@ -1,0 +1,59 @@
+<ion-content class="login-container" fullscreen>
+
+  <ion-header class="dark-toolbar">
+    <ion-toolbar>
+      <!-- Flèche retour correctement positionnée -->
+      
+    
+      <ion-title class="header-title">Inscription</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-grid>
+    <ion-row class="ion-justify-content-center" style="margin-top: 20px;">
+      <ion-col size="12" size-md="4" size-lg="4">
+        <div class="form-wrapper">
+
+          <form (ngSubmit)="register()">
+            <ion-item>
+              <ion-label position="floating">Prénom</ion-label>
+              <ion-input [(ngModel)]="firstName" name="firstName" required></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="floating">Nom</ion-label>
+              <ion-input [(ngModel)]="lastName" name="lastName" required></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="floating">Âge</ion-label>
+              <ion-input [(ngModel)]="age" name="age" type="number" required></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="floating">Email</ion-label>
+              <ion-input [(ngModel)]="email" name="email" type="email" required></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="floating">Mot de passe</ion-label>
+              <ion-input [(ngModel)]="password" name="password" type="password" required></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label>Photo</ion-label>
+              <ion-button (click)="takePhoto()">Prendre photo</ion-button>
+            </ion-item>
+
+            <ion-button expand="block" type="submit"
+              [disabled]="!firstName || !lastName || !age || !email || !password || !photo">
+              S'inscrire
+            </ion-button>
+          </form>
+
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+</ion-content>

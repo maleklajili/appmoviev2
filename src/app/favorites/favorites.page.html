@@ -1,0 +1,26 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Favoris</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content fullscreen class="ion-padding">
+  <ion-list *ngIf="favorites.length > 0; else emptyFav">
+    <ion-item *ngFor="let movie of favorites">
+      <ion-img [src]="movie.imageUrl" slot="start"></ion-img>
+      <ion-label>
+        <h2>{{ movie.title }}</h2>
+        <p>{{ movie.description }}</p>
+      </ion-label>
+      <ion-button fill="clear" (click)="removeFavorite(movie)">
+        <ion-icon name="heart" slot="icon-only" color="danger"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <ng-template #emptyFav>
+    <p style="text-align:center; color:#ccc; margin-top:20px;">
+      Aucun favori pour le moment.
+    </p>
+  </ng-template>
+</ion-content>

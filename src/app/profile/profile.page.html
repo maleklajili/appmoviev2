@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar style="--background: #FF9500;">
+    <ion-title class="ion-text-center" style="color: white;">Profil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" style="display: flex; flex-direction: column; align-items: center; padding-top: 40px; text-align: center;">
+
+  <!-- Photo centrée horizontalement -->
+  <div style="display: flex; justify-content: center; width: 100%; margin-bottom: 20px;">
+    <ion-img 
+      [src]="user?.photo || 'assets/avatar.png'" 
+      style="width: 180px; height: 180px; border-radius: 50%; object-fit: cover;">
+    </ion-img>
+  </div>
+
+  <!-- Nom -->
+  <h2 style="margin: 0; font-size: 1.8rem; font-weight: bold;">
+    {{ user?.firstName }} {{ user?.lastName }}
+  </h2>
+
+  <!-- Détails utilisateur -->
+  <p style="margin: 5px 0;">Email : {{ user?.email }}</p>
+  <p style="margin: 5px 0;">Âge : {{ user?.age }}</p>
+  <p style="margin: 5px 0;">Rôle : {{ user?.role }}</p>
+
+  <!-- Bouton logout -->
+  <ion-button 
+    color="danger" 
+    style="margin-top: 25px; width: 80%;" 
+    (click)="logout()">
+    Se déconnecter
+  </ion-button>
+
+</ion-content>

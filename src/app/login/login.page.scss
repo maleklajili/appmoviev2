@@ -1,0 +1,91 @@
+.login-container,
+.register-container {
+  /* Image de fond */
+  --background: none;
+  background: url('/assets/5c20e0d137a40458fdad92e60b5fdada.jpg') center/cover no-repeat;
+   height: 100vh; /* s'assurer que le container prend toute la hauteur */
+  display: flex;
+  justify-content: center; /* centre horizontalement */
+  align-items: center;     /* centre verticalement */
+  position: relative;
+  opacity: 
+  10;
+
+  /* Superposition sombre transparente */
+  position: relative;
+}
+
+.login-container::before,
+.register-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55); /* opacité du fond */
+  z-index: 0;
+}
+
+/* Contenu du formulaire (au-dessus de l’overlay) */
+.login-container form,
+.register-container form {
+  width: 90%;
+  max-width: 400px;
+  padding: 25px 20px;
+  position: center;
+  z-index: 1; /* au-dessus du fond */
+}
+
+/* Champs du formulaire */
+form ion-item {
+  --background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  --color: #fff;
+  margin-top: 10px;
+}
+
+form ion-label {
+  color: #ff8c00;
+  font-weight: 500;
+}
+
+form ion-input {
+  color: #fff;
+}
+
+/* Bouton */
+form ion-button {
+  margin-top: 18px;
+  --background: linear-gradient(135deg, #ff8c00, #ff5500);
+  border-radius: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Titres */
+h2 {
+  color: #ff8c00;
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+/* Liens */
+p {
+  text-align: center;
+  color: #ccc;
+  margin-top: 10px;
+}
+
+a {
+  color: #ff8c00;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #ff8c00;
+  border-radius: 10px;
+}

@@ -1,0 +1,38 @@
+<ion-content class="login-container" fullscreen>
+
+  <ion-header class="dark-toolbar">
+    <ion-toolbar>
+      <ion-title>Connexion</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-grid>
+    <ion-row class="ion-justify-content-center" style="height:100vh; padding-top: 100px;">
+      <ion-col size="12" size-md="4" size-lg="4" style="margin-left: 50px;">
+        <div class="form-wrapper">
+          <form (ngSubmit)="login()">
+            <ion-item>
+              <ion-label position="floating">Email</ion-label>
+              <ion-input [(ngModel)]="email" name="email" required #emailInput></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="floating">Mot de passe</ion-label>
+              <ion-input [(ngModel)]="password" name="password" type="password" required></ion-input>
+            </ion-item>
+
+            <ion-button expand="block" type="submit" [disabled]="!email || !password">
+              Se connecter
+            </ion-button>
+          </form>
+
+          <p style="text-align: left; color: #ccc; margin-top:15px;">
+            Pas encore de compte ?
+            <a (click)="goToRegister()">Inscrivez-vous</a>
+          </p>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+</ion-content>

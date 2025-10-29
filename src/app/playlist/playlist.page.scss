@@ -1,0 +1,43 @@
+ion-item {
+  --background: #1e1e1e;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+
+ion-label h2 {
+  color: #ff8c00;
+  margin: 0;
+}
+
+ion-label p {
+  color: #ccc;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.heart-button ion-icon {
+  font-size: 24px;
+  transition: transform 0.3s ease;
+}
+
+.heart-button ion-icon.filled {
+  color: #ff4b2b;
+}
+
+/* Optionnel : animation pop */
+.heart-button ion-icon.pop {
+  transform: scale(1.5);
+}
+/* Pour ion-select sur iPhone */
+ion-select, ion-select-option {
+  color: #000; /* texte noir pour visibilité */
+}
+
+/* Si tu veux le texte et le placeholder */
+ion-select::part(text) {
+  color: #000; /* placeholder et valeur sélectionnée */
+}
+
+ion-select::part(placeholder) {
+  color: #555; /* placeholder plus clair */
+}

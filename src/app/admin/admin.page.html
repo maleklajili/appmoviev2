@@ -1,0 +1,94 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Admin Dashboard</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Onglets -->
+  <ion-segment [(ngModel)]="currentTab" (ionChange)="switchTab($event.detail.value)">
+    <ion-segment-button value="movies">Films</ion-segment-button>
+    <ion-segment-button value="users">Utilisateurs</ion-segment-button>
+    <ion-segment-button value="profile">Profil</ion-segment-button>
+  </ion-segment>
+
+  <!-- TAB FILMS -->
+  <div *ngIf="currentTab === 'movies'">
+    <ion-item>
+      <ion-label position="floating">Titre</ion-label>
+      <ion-input [(ngModel)]="newMovie.title"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Description</ion-label>
+      <ion-input [(ngModel)]="newMovie.description"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Image URL</ion-label>
+      <ion-input [(ngModel)]="newMovie.imageUrl"></ion-input>
+    </ion-item>
+
+ 
+
+    <!-- Liste des catégories pour filtrer -->
+    <ion-item>
+      <ion-label>Catégorie</ion-label>
+      <ion-select [(ngModel)]="selectedCategory" (ionChange)="filterMovies()" interface="popover">
+        <ion-select-option value="">Toutes</ion-select-option>
+        <ion-select-option *ngFor="let cat of categories" [value]="cat">
+          {{ cat }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-button expand="full" (click)="addMovie()">Ajouter Film</ion-button>
+    <ion-button expand="full" color="secondary" (click)="importTopMovies()" [disabled]="loading">
+      Import Top Movies
+    </ion-button>
+
+    <ion-list>
+      <ion-item *ngFor="let movie of filteredMovies">
+        <ion-img [src]="movie.imageUrl" slot="start"></ion-img>
+        <ion-label>
+          <h2>{{ movie.title }}</h2>
+          <p>{{ movie.description }}</p>
+<p *ngIf="movie.genre?.length">Genres: {{ movie.genre?.join(', ') }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
+
+  <!-- TAB UTILISATEURS -->
+  <div *ngIf="currentTab === 'users'">
+    <ng-container *ngIf="users.length > 0; else noUsers">
+      <ion-list>
+        <ion-item *ngFor="let user of users">
+          <ion-label>
+            <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+            <p>{{ user.email }}</p>
+            <p>Rôle: {{ user.role }}</p>
+          </ion-label>
+          <ion-button fill="outline" [color]="user.active ? 'success' : 'danger'" (click)="toggleUserActive(user)">
+            {{ user.active ? 'Désactiver' : 'Activer' }}
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+
+    <ng-template #noUsers>
+      <p style="text-align:center; margin-top:20px;">Aucun utilisateur trouvé.</p>
+    </ng-template>
+  </div>
+
+  <!-- TAB PROFIL -->
+  <div *ngIf="currentTab === 'profile'">
+    <ion-item>
+      <ion-label>Nom: {{ adminProfile?.firstName }} {{ adminProfile?.lastName }}</ion-label>
+    </ion-item>
+    <ion-item>
+      <ion-label>Email: {{ adminProfile?.email }}</ion-label>
+    </ion-item>
+    <ion-button expand="full" color="danger" (click)="logout()">Logout</ion-button>
+  </div>
+</ion-content>

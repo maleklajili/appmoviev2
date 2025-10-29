@@ -110,7 +110,11 @@
               }
             ],
             "styles": ["src/global.scss", "src/theme/variables.scss"],
-            "scripts": []
+             "scripts": [
+   "./node_modules/ionicons/dist/ionicons/ionicons.esm.js",
+  "./node_modules/ionicons/dist/ionicons/ionicons.js"
+]
+
           },
           "configurations": {
             "ci": {
@@ -129,7 +133,10 @@
     }
   },
   "cli": {
-    "schematicCollections": ["@ionic/angular-toolkit"]
+    "schematicCollections": [
+      "@ionic/angular-toolkit"
+    ],
+    "analytics": false
   },
   "schematics": {
     "@ionic/angular-toolkit:component": {

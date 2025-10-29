@@ -1,0 +1,18 @@
+<ion-content fullscreen>
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Matching</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-list>
+    <ion-item *ngFor="let m of matches">
+      <ion-img [src]="m.user.photo" slot="start"></ion-img>
+      <ion-label>
+        <h2>{{ m.user.firstName }} {{ m.user.lastName }}</h2>
+        <p>Favoris en commun dans les mêmes catégories : {{ m.commonFavorites }}</p>
+        <p>Taux de correspondance : {{ m.matchRate | number:'1.0-0' }}%</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>
