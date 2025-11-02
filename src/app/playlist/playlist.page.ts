@@ -12,11 +12,16 @@ import {
   IonIcon,
   IonSearchbar,
   IonSelect,
-  IonSelectOption
+  IonSelectOption,
+  IonCard,
+  IonCardContent,
+  IonButton
 } from '@ionic/angular/standalone';
 import { FormsModule } from '@angular/forms';
 import { MovieService } from '../services/movie';
 import { Movie } from '../models/movie.model';
+import { addIcons } from 'ionicons';
+import { filmOutline, funnelOutline, pricetagOutline, star, heart, heartOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-playlist',
@@ -35,7 +40,10 @@ import { Movie } from '../models/movie.model';
     IonIcon,
     IonSearchbar,
     IonSelect,
-    IonSelectOption
+    IonSelectOption,
+    IonCard,
+    IonCardContent,
+    IonButton
   ],
   templateUrl: './playlist.page.html',
   styleUrls: ['./playlist.page.scss']
@@ -48,7 +56,9 @@ export class PlaylistPage implements OnInit {
   selectedCategory: string = '';
   searchTerm: string = '';
 
-  constructor(private movieService: MovieService) {}
+  constructor(private movieService: MovieService) {
+    addIcons({ filmOutline, funnelOutline, pricetagOutline, star, heart, heartOutline });
+  }
 
   async ngOnInit() {
     await this.loadPlaylist();
@@ -113,5 +123,9 @@ export class PlaylistPage implements OnInit {
 
       return false;
     });
+  }
+
+  trackByMovieId(index: number, movie: Movie): string {
+    return movie.id || index.toString();
   }
 }

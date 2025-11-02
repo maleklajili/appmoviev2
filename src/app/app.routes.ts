@@ -42,6 +42,14 @@ export const routes: Routes = [
     ]
   },
 
+  // User profile view (outside tabs)
+  {
+    path: 'user-profile/:email',
+    canActivate: [roleGuard],
+    data: { role: 'user' },
+    loadComponent: () => import('./user-profile/user-profile.page').then(m => m.UserProfilePage)
+  },
+
   // Pages admin
   {
     path: 'admin',

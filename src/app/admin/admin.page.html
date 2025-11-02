@@ -1,94 +1,305 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Admin Dashboard</ion-title>
+    <ion-title>
+      <ion-icon name="shield-checkmark" style="vertical-align: middle; margin-right: 8px;"></ion-icon>
+      Admin Dashboard
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <!-- Onglets -->
-  <ion-segment [(ngModel)]="currentTab" (ionChange)="switchTab($event.detail.value)">
-    <ion-segment-button value="movies">Films</ion-segment-button>
-    <ion-segment-button value="users">Utilisateurs</ion-segment-button>
-    <ion-segment-button value="profile">Profil</ion-segment-button>
+<ion-content class="ion-padding">
+  <!-- Statistics Cards -->
+  <div class="stats-container">
+    <ion-card class="stat-card movies">
+      <ion-card-content>
+        <div class="stat-icon">
+          <ion-icon name="film"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ movies.length }}</h3>
+          <p>Films</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    
+    <ion-card class="stat-card users">
+      <ion-card-content>
+        <div class="stat-icon">
+          <ion-icon name="people"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ users.length }}</h3>
+          <p>Utilisateurs</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    
+    <ion-card class="stat-card active">
+      <ion-card-content>
+        <div class="stat-icon">
+          <ion-icon name="checkmark-circle"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ activeUsersCount }}</h3>
+          <p>Actifs</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Onglets avec design amélioré -->
+  <ion-segment [(ngModel)]="currentTab" (ionChange)="switchTab($event.detail.value)" mode="md" class="custom-segment">
+    <ion-segment-button value="movies">
+      <ion-icon name="film-outline"></ion-icon>
+      <ion-label>Films</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="users">
+      <ion-icon name="people-outline"></ion-icon>
+      <ion-label>Utilisateurs</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="profile">
+      <ion-icon name="person-circle-outline"></ion-icon>
+      <ion-label>Profil</ion-label>
+    </ion-segment-button>
   </ion-segment>
 
   <!-- TAB FILMS -->
-  <div *ngIf="currentTab === 'movies'">
-    <ion-item>
-      <ion-label position="floating">Titre</ion-label>
-      <ion-input [(ngModel)]="newMovie.title"></ion-input>
-    </ion-item>
+  <div *ngIf="currentTab === 'movies'" class="tab-content">
+    <!-- Formulaire d'ajout de film -->
+    <ion-card class="form-card">
+      <ion-card-header>
+        <div class="card-header-content">
+          <ion-icon name="add-circle" color="primary"></ion-icon>
+          <h2>Ajouter un nouveau film</h2>
+        </div>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none" class="input-item">
+          <ion-label position="floating">
+            <ion-icon name="text-outline"></ion-icon>
+            Titre du film
+          </ion-label>
+          <ion-input [(ngModel)]="newMovie.title"></ion-input>
+        </ion-item>
 
-    <ion-item>
-      <ion-label position="floating">Description</ion-label>
-      <ion-input [(ngModel)]="newMovie.description"></ion-input>
-    </ion-item>
+        <ion-item lines="none" class="input-item">
+          <ion-label position="floating">
+            <ion-icon name="document-text-outline"></ion-icon>
+            Description
+          </ion-label>
+          <ion-input [(ngModel)]="newMovie.description"></ion-input>
+        </ion-item>
 
-    <ion-item>
-      <ion-label position="floating">Image URL</ion-label>
-      <ion-input [(ngModel)]="newMovie.imageUrl"></ion-input>
-    </ion-item>
+        <ion-item lines="none" class="input-item">
+          <ion-label position="floating">
+            <ion-icon name="image-outline"></ion-icon>
+            URL de l'image
+          </ion-label>
+          <ion-input [(ngModel)]="newMovie.imageUrl"></ion-input>
+        </ion-item>
 
- 
+        <ion-item lines="none" class="input-item">
+          <ion-label position="floating">
+            <ion-icon name="pricetags-outline"></ion-icon>
+            Genres (séparés par des virgules)
+          </ion-label>
+          <ion-input [(ngModel)]="newMovie.genreString"></ion-input>
+        </ion-item>
 
-    <!-- Liste des catégories pour filtrer -->
-    <ion-item>
-      <ion-label>Catégorie</ion-label>
-      <ion-select [(ngModel)]="selectedCategory" (ionChange)="filterMovies()" interface="popover">
-        <ion-select-option value="">Toutes</ion-select-option>
-        <ion-select-option *ngFor="let cat of categories" [value]="cat">
-          {{ cat }}
-        </ion-select-option>
-      </ion-select>
-    </ion-item>
+        <div class="two-columns">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">
+              <ion-icon name="star"></ion-icon>
+              Note (0-10)
+            </ion-label>
+            <ion-input [(ngModel)]="newMovie.rating" type="number" min="0" max="10"></ion-input>
+          </ion-item>
 
-    <ion-button expand="full" (click)="addMovie()">Ajouter Film</ion-button>
-    <ion-button expand="full" color="secondary" (click)="importTopMovies()" [disabled]="loading">
-      Import Top Movies
-    </ion-button>
+          <ion-item lines="none" class="input-item">
+            <ion-label position="floating">
+              <ion-icon name="calendar"></ion-icon>
+              Année
+            </ion-label>
+            <ion-input [(ngModel)]="newMovie.year" type="number"></ion-input>
+          </ion-item>
+        </div>
 
-    <ion-list>
-      <ion-item *ngFor="let movie of filteredMovies">
-        <ion-img [src]="movie.imageUrl" slot="start"></ion-img>
-        <ion-label>
-          <h2>{{ movie.title }}</h2>
-          <p>{{ movie.description }}</p>
-<p *ngIf="movie.genre?.length">Genres: {{ movie.genre?.join(', ') }}</p>
-        </ion-label>
-      </ion-item>
-    </ion-list>
+        <div class="action-buttons">
+          <ion-button expand="block" (click)="addMovie()" class="add-btn">
+            <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+            Ajouter le film
+          </ion-button>
+          <ion-button expand="block" color="secondary" (click)="importTopMovies()" [disabled]="loading" class="import-btn">
+            <ion-icon name="cloud-download-outline" slot="start"></ion-icon>
+            {{ loading ? 'Importation...' : 'Importer Top Movies' }}
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Filtre et liste des films -->
+    <ion-card class="list-card">
+      <ion-card-header>
+        <div class="card-header-content">
+          <ion-icon name="library" color="primary"></ion-icon>
+          <h2>Liste des films ({{ filteredMovies.length }})</h2>
+        </div>
+      </ion-card-header>
+      <ion-card-content>
+        <!-- Filtre par catégorie -->
+        <ion-item lines="none" class="filter-item">
+          <ion-icon name="funnel-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>Filtrer par genre</ion-label>
+          <ion-select [(ngModel)]="selectedCategory" (ionChange)="filterMovies()" interface="popover">
+            <ion-select-option value="">Tous les genres</ion-select-option>
+            <ion-select-option *ngFor="let cat of categories" [value]="cat">
+              {{ cat }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <!-- Liste des films en grille -->
+        <div class="movies-grid">
+          <ion-card *ngFor="let movie of filteredMovies; trackBy: trackByMovieId" class="movie-item-card">
+            <div class="movie-image-wrapper">
+              <ion-img [src]="movie.imageUrl" class="movie-thumb"></ion-img>
+              <div class="movie-rating" *ngIf="movie.rating">
+                <ion-icon name="star"></ion-icon>
+                {{ movie.rating }}
+              </div>
+            </div>
+            <ion-card-content>
+              <h3>{{ movie.title }}</h3>
+              <p class="movie-desc">{{ movie.description }}</p>
+              <div class="movie-genres" *ngIf="movie.genre?.length">
+                <ion-badge *ngFor="let genre of movie.genre?.slice(0, 3)" color="primary">
+                  {{ genre }}
+                </ion-badge>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </div>
+
+        <div *ngIf="filteredMovies.length === 0" class="empty-state">
+          <ion-icon name="film-outline" size="large"></ion-icon>
+          <p>Aucun film trouvé</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
   </div>
 
   <!-- TAB UTILISATEURS -->
-  <div *ngIf="currentTab === 'users'">
-    <ng-container *ngIf="users.length > 0; else noUsers">
-      <ion-list>
-        <ion-item *ngFor="let user of users">
-          <ion-label>
-            <h2>{{ user.firstName }} {{ user.lastName }}</h2>
-            <p>{{ user.email }}</p>
-            <p>Rôle: {{ user.role }}</p>
-          </ion-label>
-          <ion-button fill="outline" [color]="user.active ? 'success' : 'danger'" (click)="toggleUserActive(user)">
-            {{ user.active ? 'Désactiver' : 'Activer' }}
-          </ion-button>
-        </ion-item>
-      </ion-list>
-    </ng-container>
+  <div *ngIf="currentTab === 'users'" class="tab-content">
+    <ion-card class="list-card">
+      <ion-card-header>
+        <div class="card-header-content">
+          <ion-icon name="people-circle" color="primary"></ion-icon>
+          <h2>Gestion des utilisateurs ({{ users.length }})</h2>
+        </div>
+      </ion-card-header>
+      <ion-card-content>
+        <ng-container *ngIf="users.length > 0; else noUsers">
+          <div class="users-list">
+            <ion-card *ngFor="let user of users" class="user-card">
+              <ion-card-content>
+                <div class="user-info">
+                  <div class="user-avatar">
+                    <ion-img [src]="user.photo || 'assets/avatar.png'"></ion-img>
+                    <div class="status-indicator" [class.active]="user.active" [class.inactive]="!user.active"></div>
+                  </div>
+                  <div class="user-details">
+                    <h3>{{ user.firstName }} {{ user.lastName }}</h3>
+                    <p class="user-email">
+                      <ion-icon name="mail-outline"></ion-icon>
+                      {{ user.email }}
+                    </p>
+                    <div class="user-meta">
+                      <ion-badge [color]="user.role === 'admin' ? 'warning' : 'medium'">
+                        <ion-icon [name]="user.role === 'admin' ? 'shield-checkmark' : 'person'"></ion-icon>
+                        {{ user.role }}
+                      </ion-badge>
+                      <ion-badge [color]="user.active ? 'success' : 'danger'">
+                        {{ user.active ? 'Actif' : 'Inactif' }}
+                      </ion-badge>
+                      <span class="user-stats">
+                        <ion-icon name="heart"></ion-icon>
+                        {{ user.favorites?.length || 0 }} favoris
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="user-actions">
+                  <ion-button 
+                    [fill]="user.active ? 'outline' : 'solid'"
+                    [color]="user.active ? 'danger' : 'success'" 
+                    (click)="toggleUserActive(user)"
+                    size="small">
+                    <ion-icon [name]="user.active ? 'close-circle' : 'checkmark-circle'" slot="start"></ion-icon>
+                    {{ user.active ? 'Désactiver' : 'Activer' }}
+                  </ion-button>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+        </ng-container>
 
-    <ng-template #noUsers>
-      <p style="text-align:center; margin-top:20px;">Aucun utilisateur trouvé.</p>
-    </ng-template>
+        <ng-template #noUsers>
+          <div class="empty-state">
+            <ion-icon name="people-outline" size="large"></ion-icon>
+            <p>Aucun utilisateur trouvé</p>
+          </div>
+        </ng-template>
+      </ion-card-content>
+    </ion-card>
   </div>
 
   <!-- TAB PROFIL -->
-  <div *ngIf="currentTab === 'profile'">
-    <ion-item>
-      <ion-label>Nom: {{ adminProfile?.firstName }} {{ adminProfile?.lastName }}</ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label>Email: {{ adminProfile?.email }}</ion-label>
-    </ion-item>
-    <ion-button expand="full" color="danger" (click)="logout()">Logout</ion-button>
+  <div *ngIf="currentTab === 'profile'" class="tab-content">
+    <ion-card class="profile-card">
+      <ion-card-content>
+        <div class="admin-profile-header">
+          <div class="admin-avatar">
+            <ion-img [src]="adminProfile?.photo || 'assets/avatar.png'"></ion-img>
+            <div class="admin-badge">
+              <ion-icon name="shield-checkmark"></ion-icon>
+            </div>
+          </div>
+          <h2>{{ adminProfile?.firstName }} {{ adminProfile?.lastName }}</h2>
+          <ion-badge color="warning" class="role-badge">
+            <ion-icon name="star"></ion-icon>
+            Administrateur
+          </ion-badge>
+        </div>
+
+        <div class="profile-info-section">
+          <div class="info-item">
+            <ion-icon name="mail" color="primary"></ion-icon>
+            <div>
+              <span class="info-label">Email</span>
+              <span class="info-value">{{ adminProfile?.email }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <ion-icon name="calendar" color="primary"></ion-icon>
+            <div>
+              <span class="info-label">Âge</span>
+              <span class="info-value">{{ adminProfile?.age }} ans</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <ion-icon name="shield" color="primary"></ion-icon>
+            <div>
+              <span class="info-label">Rôle</span>
+              <span class="info-value">{{ adminProfile?.role }}</span>
+            </div>
+          </div>
+        </div>
+
+        <ion-button expand="block" color="danger" (click)="logout()" class="logout-btn">
+          <ion-icon name="log-out-outline" slot="start"></ion-icon>
+          Se déconnecter
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
   </div>
 </ion-content>

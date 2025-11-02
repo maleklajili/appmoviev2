@@ -1,14 +1,31 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonContent, IonList, IonItem, IonLabel, IonImg, IonHeader, IonToolbar, IonTitle } from '@ionic/angular/standalone';
+import { Router, RouterModule } from '@angular/router';
+import { 
+  IonContent, 
+  IonHeader, 
+  IonToolbar, 
+  IonTitle, 
+  IonBadge, 
+  IonButton, 
+  IonIcon,
+  IonCard,
+  IonCardContent,
+  IonSpinner,
+  IonImg
+} from '@ionic/angular/standalone';
 import { AuthService } from '../services/auth';
 import { UserService } from '../services/user';
 import { User } from '../models/user.model';
+import { addIcons } from 'ionicons';
+import { personCircle, heart, peopleOutline, sparkles, star, thumbsUp, happy, heartOutline, personCircleOutline, film } from 'ionicons/icons';
 
 interface Match {
   user: User;
   commonFavorites: number;
   matchRate: number;
+  commonGenres: string[];
+  matchLevel: 'excellent' | 'good' | 'fair';
 }
 
 @Component({
@@ -18,24 +35,41 @@ interface Match {
   styleUrls: ['./matching.page.scss'],
   imports: [
     CommonModule,
+    RouterModule,
     IonContent,
-    IonList,
-    IonItem,
-    IonLabel,
-    IonImg,
     IonHeader,
     IonToolbar,
-    IonTitle
+    IonTitle,
+    IonBadge,
+    IonButton,
+    IonIcon,
+    IonCard,
+    IonCardContent,
+    IonSpinner,
+    IonImg
   ]
 })
 export class MatchingPage {
   currentUser!: User;
   matches: Match[] = [];
+  loading = true;
 
-  constructor(private authService: AuthService, private userService: UserService) {}
+  constructor(
+    private authService: AuthService,
+    private userService: UserService,
+    private router: Router
+  ) {
+    addIcons({ personCircle, heart, peopleOutline, sparkles, star, thumbsUp, happy, heartOutline, personCircleOutline, film });
+  }
 
   async ionViewWillEnter() {
+    this.loading = true;
     this.currentUser = this.authService.getCurrentUser()!;
+    await this.calculateMatches();
+    this.loading = false;
+  }
+
+  async calculateMatches() {
     const allUsers = await this.userService.getAllUsers();
 
     const currentFavorites = Array.isArray(this.currentUser.favorites)
@@ -50,21 +84,77 @@ export class MatchingPage {
           : Object.values(user.favorites || []);
 
         let commonFavorites = 0;
+        const commonGenresSet = new Set<string>();
 
         currentFavorites.forEach(favCurrent => {
           const favCurrentCategories = (favCurrent as any).genre || [];
 
           const hasCommon = otherFavorites.some(favOther => {
             const favOtherCategories = (favOther as any).genre || [];
-            return favOtherCategories.some((cat: string) => favCurrentCategories.includes(cat));
+            const commonCats = favOtherCategories.filter((cat: string) => 
+              favCurrentCategories.includes(cat)
+            );
+            
+            commonCats.forEach((cat: string) => commonGenresSet.add(cat));
+            
+            return commonCats.length > 0;
           });
 
           if (hasCommon) commonFavorites++;
         });
 
-        const matchRate = (commonFavorites / (currentFavorites.length || 1)) * 100;
-        return { user, commonFavorites, matchRate };
+        const matchRate = currentFavorites.length > 0 
+          ? (commonFavorites / currentFavorites.length) * 100 
+          : 0;
+        
+        let matchLevel: 'excellent' | 'good' | 'fair';
+        if (matchRate >= 75) {
+          matchLevel = 'excellent';
+        } else if (matchRate >= 50) {
+          matchLevel = 'good';
+        } else {
+          matchLevel = 'fair';
+        }
+
+        return {
+          user,
+          commonFavorites,
+          matchRate,
+          commonGenres: Array.from(commonGenresSet),
+          matchLevel
+        };
       })
-      .filter(m => m.matchRate >= 75);
+      .filter(m => m.matchRate >= 30) // Lower threshold to show more matches
+      .sort((a, b) => b.matchRate - a.matchRate); // Sort by match rate
+  }
+
+  viewUserProfile(userEmail: string) {
+    this.router.navigate(['/user-profile', userEmail]);
+  }
+
+  getMatchColor(matchLevel: string): string {
+    switch (matchLevel) {
+      case 'excellent':
+        return 'success';
+      case 'good':
+        return 'warning';
+      case 'fair':
+        return 'medium';
+      default:
+        return 'medium';
+    }
+  }
+
+  getMatchLabel(matchLevel: string): string {
+    switch (matchLevel) {
+      case 'excellent':
+        return 'Excellent Match';
+      case 'good':
+        return 'Bon Match';
+      case 'fair':
+        return 'Match Potentiel';
+      default:
+        return 'Match';
+    }
   }
 }

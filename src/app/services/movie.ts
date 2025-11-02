@@ -11,7 +11,17 @@ export class MovieService {
   async getAllMovies(): Promise<Movie[]> {
     const snap = await get(ref(database, 'movies'));
     if (!snap.exists()) return [];
-    return Object.entries(snap.val()).map(([id, movie]: any) => ({ id, ...movie }));
+    
+    const moviesMap = new Map<string, Movie>();
+    
+    Object.entries(snap.val()).forEach(([id, movie]: any) => {
+      // Utiliser l'ID Firebase comme identifiant unique
+      if (!moviesMap.has(id)) {
+        moviesMap.set(id, { id, ...movie });
+      }
+    });
+    
+    return Array.from(moviesMap.values());
   }
 
   async getPlaylist(): Promise<Movie[]> {
@@ -23,7 +33,18 @@ export class MovieService {
     if (!user) return [];
     const snap = await get(ref(database, `users/${user.uid}/favorites`));
     if (!snap.exists()) return [];
-    return Object.entries(snap.val()).map(([key, movie]: any) => ({ id: key, ...movie }));
+    
+    // Utiliser un Set pour éviter les doublons basés sur l'ID du film
+    const moviesMap = new Map<string, Movie>();
+    
+    Object.entries(snap.val()).forEach(([key, movie]: any) => {
+      const movieId = movie.id || key; // Utiliser l'ID du film si disponible, sinon la clé Firebase
+      if (!moviesMap.has(movieId)) {
+        moviesMap.set(movieId, { ...movie, id: movieId });
+      }
+    });
+    
+    return Array.from(moviesMap.values());
   }
 
   async toggleFavorite(movie: Movie) {
@@ -37,7 +58,11 @@ export class MovieService {
 
     if (snap.exists()) {
       const entries = Object.entries(snap.val()) as [string, any][];
-      const found = entries.find(([key, m]) => m.id === movie.id);
+      // Trouver le film basé sur son ID original, pas la clé Firebase
+      const found = entries.find(([key, m]) => {
+        const movieId = m.id || key;
+        return movieId === movie.id;
+      });
       if (found) existingEntryKey = found[0];
     }
 
@@ -48,9 +73,6 @@ export class MovieService {
       await set(newRef, { ...movie });
     }
 
-    const updatedSnap = await get(favoritesRef);
-    return updatedSnap.exists()
-      ? Object.entries(updatedSnap.val()).map(([key, m]: any) => ({ id: key, ...m }))
-      : [];
+    return await this.getFavorites();
   }
 }

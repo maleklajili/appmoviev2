@@ -1,18 +1,99 @@
-<ion-content fullscreen>
-  <ion-header>
-    <ion-toolbar>
-      <ion-title>Matching</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-header>
+  <ion-toolbar>
+    <ion-title class="ion-text-center">
+      <ion-icon name="people-outline" style="vertical-align: middle; margin-right: 8px;"></ion-icon>
+      Matching
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
 
-  <ion-list>
-    <ion-item *ngFor="let m of matches">
-      <ion-img [src]="m.user.photo" slot="start"></ion-img>
-      <ion-label>
-        <h2>{{ m.user.firstName }} {{ m.user.lastName }}</h2>
-        <p>Favoris en commun dans les mêmes catégories : {{ m.commonFavorites }}</p>
-        <p>Taux de correspondance : {{ m.matchRate | number:'1.0-0' }}%</p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
+<ion-content class="ion-padding">
+  <!-- Loading state -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+    </div>
+    <p>Recherche de correspondances...</p>
+  </div>
+
+  <!-- No matches found -->
+  <div *ngIf="!loading && matches.length === 0" class="no-matches">
+    <div class="empty-icon-container">
+      <ion-icon name="people-outline" size="large"></ion-icon>
+    </div>
+    <h2>Aucune correspondance trouvée</h2>
+    <p>Ajoutez plus de films à vos favoris pour trouver des utilisateurs avec des goûts similaires !</p>
+    <ion-button routerLink="/home/favorites" color="primary" class="add-favorites-btn">
+      <ion-icon name="heart-outline" slot="start"></ion-icon>
+      Voir mes favoris
+    </ion-button>
+  </div>
+
+  <!-- Matches list -->
+  <div *ngIf="!loading && matches.length > 0" class="matches-container">
+    <div class="matches-header">
+      <h3>
+        <ion-icon name="sparkles" color="primary"></ion-icon>
+        {{ matches.length }} correspondance{{ matches.length > 1 ? 's' : '' }} trouvée{{ matches.length > 1 ? 's' : '' }}
+      </h3>
+    </div>
+
+    <div class="matches-grid">
+      <ion-card 
+        *ngFor="let m of matches" 
+        button 
+        (click)="viewUserProfile(m.user.email)"
+        class="match-card"
+        [class.excellent]="m.matchLevel === 'excellent'"
+        [class.good]="m.matchLevel === 'good'"
+        [class.fair]="m.matchLevel === 'fair'">
+        
+        <div class="match-badge-container">
+          <ion-badge [color]="getMatchColor(m.matchLevel)" class="match-badge-top">
+            {{ m.matchRate | number:'1.0-0' }}%
+          </ion-badge>
+        </div>
+        
+        <div class="user-avatar-container">
+          <ion-img 
+            [src]="m.user.photo || 'assets/avatar.png'" 
+            class="user-avatar">
+          </ion-img>
+          <div class="match-level-indicator" [class]="m.matchLevel"></div>
+        </div>
+        
+        <ion-card-content class="match-content">
+          <h2 class="user-name">
+            {{ m.user.firstName }} {{ m.user.lastName }}
+          </h2>
+          
+          <ion-badge [color]="getMatchColor(m.matchLevel)" class="match-level-badge">
+            <ion-icon [name]="m.matchLevel === 'excellent' ? 'star' : m.matchLevel === 'good' ? 'thumbs-up' : 'happy'" size="small"></ion-icon>
+            {{ getMatchLabel(m.matchLevel) }}
+          </ion-badge>
+          
+          <div class="match-details">
+            <div class="detail-item">
+              <ion-icon name="heart" color="danger" size="small"></ion-icon>
+              <span>{{ m.commonFavorites }} favoris communs</span>
+            </div>
+            
+            <div class="detail-item" *ngIf="m.commonGenres.length > 0">
+              <ion-icon name="film" color="primary" size="small"></ion-icon>
+              <span class="genres-text">{{ m.commonGenres.slice(0, 3).join(', ') }}</span>
+            </div>
+          </div>
+          
+          <ion-button 
+            expand="block" 
+            fill="outline" 
+            class="view-profile-btn"
+            (click)="viewUserProfile(m.user.email); $event.stopPropagation()">
+            <ion-icon name="person-circle-outline" slot="start"></ion-icon>
+            Voir le profil
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
 </ion-content>

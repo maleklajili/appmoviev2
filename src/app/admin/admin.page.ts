@@ -7,12 +7,42 @@ import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonItem,
   IonLabel, IonInput, IonButton, IonList, IonItemDivider,
   IonImg, IonSegment, IonSegmentButton, IonCard, IonSelect, IonSelectOption,
+  IonCardHeader, IonCardContent, IonIcon, IonBadge,
   AlertController, ToastController
 } from "@ionic/angular/standalone";
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Movie } from '../models/movie.model';
 import { User } from '../models/user.model';
+import { addIcons } from 'ionicons';
+import {
+  shieldCheckmark,
+  film,
+  people,
+  checkmarkCircle,
+  filmOutline,
+  peopleOutline,
+  personCircleOutline,
+  addCircle,
+  textOutline,
+  documentTextOutline,
+  imageOutline,
+  pricetagsOutline,
+  addCircleOutline,
+  cloudDownloadOutline,
+  library,
+  funnelOutline,
+  star,
+  peopleCircle,
+  mailOutline,
+  person,
+  heart,
+  closeCircle,
+  mail,
+  calendar,
+  shield,
+  logOutOutline
+} from 'ionicons/icons';
 
 @Component({
   selector: 'app-admin',
@@ -22,12 +52,21 @@ import { User } from '../models/user.model';
   imports: [
     IonCard, IonHeader, IonToolbar, IonTitle, IonContent, IonItem,
     IonLabel, IonInput, IonButton, IonList, FormsModule, CommonModule,
-    IonItemDivider, IonImg, IonSegment, IonSegmentButton, IonSelect, IonSelectOption
+    IonItemDivider, IonImg, IonSegment, IonSegmentButton, IonSelect, IonSelectOption,
+    IonCardHeader, IonCardContent, IonIcon, IonBadge
   ]
 })
 export class AdminPage {
   currentTab: 'movies' | 'users' | 'profile' = 'movies';
-  newMovie: Movie & { genreString?: string } = { title: '', description: '', imageUrl: '', genreString: '' };
+  newMovie: any = { 
+    title: '', 
+    description: '', 
+    imageUrl: '', 
+    genreString: '',
+    genre: [],
+    rating: 0,
+    year: new Date().getFullYear()
+  };
   movies: Movie[] = [];
   filteredMovies: Movie[] = [];
   users: User[] = [];
@@ -41,8 +80,19 @@ export class AdminPage {
     private alertCtrl: AlertController,
     private toastCtrl: ToastController
   ) {
+    addIcons({
+      shieldCheckmark, film, people, checkmarkCircle, filmOutline, peopleOutline,
+      personCircleOutline, addCircle, textOutline, documentTextOutline, imageOutline,
+      pricetagsOutline, addCircleOutline, cloudDownloadOutline, library, funnelOutline,
+      star, peopleCircle, mailOutline, person, heart, closeCircle, mail, calendar,
+      shield, logOutOutline
+    });
     this.loadUsers();
     this.loadMovies();
+  }
+
+  get activeUsersCount(): number {
+    return this.users.filter(u => u.active).length;
   }
 
   async showAlert(header: string, message: string) {
@@ -96,7 +146,7 @@ export class AdminPage {
   async addMovie() {
     const currentUser = this.authService.getCurrentUser();
     if (!currentUser || currentUser.role !== 'admin') {
-      await this.showAlert('Erreur', '❌ Seul l\'admin peut ajouter des films.');
+      await this.showAlert('Erreur', 'Seul l\'admin peut ajouter des films.');
       return;
     }
     if (!this.newMovie.title || !this.newMovie.description) {
@@ -105,20 +155,37 @@ export class AdminPage {
     }
 
     // Convertir genreString en tableau
-    this.newMovie.genre = this.newMovie.genreString
-      ? this.newMovie.genreString.split(',').map(g => g.trim())
+    const genres = this.newMovie.genreString
+      ? this.newMovie.genreString.split(',').map((g: string) => g.trim()).filter((g: string) => g.length > 0)
       : [];
 
     // Si imageUrl vide, mettre image par défaut
-    if (!this.newMovie.imageUrl) {
-      this.newMovie.imageUrl = '/assets/default-movie.jpg';
-    }
+    const imageUrl = this.newMovie.imageUrl || '/assets/default-movie.jpg';
+
+    // Créer l'objet film propre
+    const movieToAdd: any = {
+      title: this.newMovie.title,
+      description: this.newMovie.description,
+      imageUrl: imageUrl,
+      genre: genres,
+      rating: this.newMovie.rating || 0,
+      year: this.newMovie.year || new Date().getFullYear()
+    };
 
     const newMovieRef = push(ref(database, 'movies'));
-    await set(newMovieRef, this.newMovie);
-    await this.showToast('🎬 Film ajouté avec succès !');
+    await set(newMovieRef, movieToAdd);
+    await this.showToast('Film ajouté avec succès !', 'success');
 
-    this.newMovie = { title: '', description: '', imageUrl: '', genreString: '' };
+    // Réinitialiser le formulaire
+    this.newMovie = { 
+      title: '', 
+      description: '', 
+      imageUrl: '', 
+      genreString: '',
+      genre: [],
+      rating: 0,
+      year: new Date().getFullYear()
+    };
     await this.loadMovies();
   }
 
@@ -126,7 +193,7 @@ export class AdminPage {
   async importTopMovies() {
     const currentUser = this.authService.getCurrentUser();
     if (!currentUser || currentUser.role !== 'admin') {
-      await this.showAlert('Erreur', '❌ Seul l\'admin peut importer des films.');
+      await this.showAlert('Erreur', 'Seul l\'admin peut importer des films.');
       return;
     }
     this.loading = true;
@@ -150,13 +217,13 @@ export class AdminPage {
             genre: movie.genres || []
           });
         }
-        await this.showToast('✅ Films importés avec succès !');
+        await this.showToast('Films importés avec succès !', 'success');
         await this.loadMovies();
         this.loading = false;
       },
       error: async (err) => {
         console.error(err);
-        await this.showAlert('Erreur', '❌ Erreur lors de l’importation des films.');
+        await this.showAlert('Erreur', 'Erreur lors de l\'importation des films.');
         this.loading = false;
       }
     });
@@ -164,12 +231,22 @@ export class AdminPage {
 
   // 🔹 Filtrer films selon catégorie
   filterMovies() {
+    const seenIds = new Set<string>();
+    
     this.filteredMovies = this.movies.filter(movie => {
+      // Éliminer les doublons
+      if (movie.id && seenIds.has(movie.id)) return false;
+      if (movie.id) seenIds.add(movie.id);
+      
       if (!movie.genre || movie.genre.length === 0) return !this.selectedCategory;
       return this.selectedCategory
         ? movie.genre.some(g => g === this.selectedCategory)
         : true;
     });
+  }
+
+  trackByMovieId(index: number, movie: any): string {
+    return movie.id || index.toString();
   }
 
   // 🔹 Charger utilisateurs

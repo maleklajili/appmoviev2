@@ -1,35 +1,74 @@
 <ion-header>
-  <ion-toolbar style="--background: #FF9500;">
-    <ion-title class="ion-text-center" style="color: white;">Profil</ion-title>
+  <ion-toolbar>
+    <ion-title class="ion-text-center">
+      <ion-icon name="person-circle-outline" style="vertical-align: middle; margin-right: 8px;"></ion-icon>
+      Mon Profil
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" style="display: flex; flex-direction: column; align-items: center; padding-top: 40px; text-align: center;">
-
-  <!-- Photo centrée horizontalement -->
-  <div style="display: flex; justify-content: center; width: 100%; margin-bottom: 20px;">
-    <ion-img 
-      [src]="user?.photo || 'assets/avatar.png'" 
-      style="width: 180px; height: 180px; border-radius: 50%; object-fit: cover;">
-    </ion-img>
+<ion-content class="ion-padding">
+  <div class="profile-container">
+    <!-- Carte de profil principale -->
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar-container">
+          <ion-img 
+            [src]="user?.photo || 'assets/avatar.png'" 
+            class="profile-avatar">
+          </ion-img>
+          <div class="status-badge"></div>
+          
+          <!-- Bouton pour changer la photo -->
+          <ion-fab-button 
+            class="camera-button" 
+            size="small" 
+            color="primary"
+            (click)="changePhoto()">
+            <ion-icon name="camera"></ion-icon>
+          </ion-fab-button>
+        </div>
+        
+        <h2 class="profile-name">
+          {{ user?.firstName }} {{ user?.lastName }}
+        </h2>
+        
+        <ion-badge [color]="user?.role === 'admin' ? 'warning' : 'primary'" class="role-badge">
+          <ion-icon [name]="user?.role === 'admin' ? 'shield-checkmark' : 'person'" size="small"></ion-icon>
+          {{ user?.role === 'admin' ? 'Administrateur' : 'Utilisateur' }}
+        </ion-badge>
+      </div>
+      
+      <!-- Informations du profil -->
+      <div class="profile-info">
+        <div class="info-item">
+          <ion-icon name="mail-outline" color="primary"></ion-icon>
+          <div class="info-content">
+            <span class="info-label">Email</span>
+            <span class="info-value">{{ user?.email }}</span>
+          </div>
+        </div>
+        
+        <div class="info-item">
+          <ion-icon name="calendar-outline" color="primary"></ion-icon>
+          <div class="info-content">
+            <span class="info-label">Âge</span>
+            <span class="info-value">{{ user?.age }} ans</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="actions-container">
+      <ion-button 
+        expand="block" 
+        color="danger" 
+        class="logout-button"
+        (click)="logout()">
+        <ion-icon name="log-out-outline" slot="start"></ion-icon>
+        Se déconnecter
+      </ion-button>
+    </div>
   </div>
-
-  <!-- Nom -->
-  <h2 style="margin: 0; font-size: 1.8rem; font-weight: bold;">
-    {{ user?.firstName }} {{ user?.lastName }}
-  </h2>
-
-  <!-- Détails utilisateur -->
-  <p style="margin: 5px 0;">Email : {{ user?.email }}</p>
-  <p style="margin: 5px 0;">Âge : {{ user?.age }}</p>
-  <p style="margin: 5px 0;">Rôle : {{ user?.role }}</p>
-
-  <!-- Bouton logout -->
-  <ion-button 
-    color="danger" 
-    style="margin-top: 25px; width: 80%;" 
-    (click)="logout()">
-    Se déconnecter
-  </ion-button>
-
 </ion-content>

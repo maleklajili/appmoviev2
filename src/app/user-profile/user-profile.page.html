@@ -1,0 +1,78 @@
+<ion-header>
+  <ion-toolbar style="--background: #FF9500;">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home/matching" (click)="goBack()"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center" style="color: white;">Profil Utilisateur</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Loading state -->
+  <div *ngIf="loading" class="loading-container">
+    <p>Chargement du profil...</p>
+  </div>
+
+  <!-- User not found -->
+  <div *ngIf="!loading && !user" class="error-container">
+    <p>Utilisateur introuvable</p>
+    <ion-button (click)="goBack()">Retour</ion-button>
+  </div>
+
+  <!-- User profile -->
+  <div *ngIf="!loading && user" class="profile-container">
+    <!-- Profile header -->
+    <div class="profile-header">
+      <ion-img 
+        [src]="user.photo || 'assets/avatar.png'" 
+        class="profile-photo">
+      </ion-img>
+      
+      <h2 class="profile-name">
+        {{ user.firstName }} {{ user.lastName }}
+      </h2>
+      
+      <div class="profile-details">
+        <p><strong>Âge:</strong> {{ user.age }} ans</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+      </div>
+    </div>
+
+    <!-- Favorites section -->
+    <ion-card class="favorites-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="heart" color="danger"></ion-icon>
+          Films Favoris ({{ userFavorites.length }})
+        </ion-card-title>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <div *ngIf="userFavorites.length === 0" class="no-favorites">
+          <p>Aucun film favori pour le moment</p>
+        </div>
+        
+        <ion-list *ngIf="userFavorites.length > 0">
+          <ion-item *ngFor="let movie of userFavorites; trackBy: trackByMovieId" lines="full">
+            <ion-img 
+              [src]="movie.imageUrl" 
+              slot="start" 
+              class="movie-thumbnail">
+            </ion-img>
+            <ion-label>
+              <h3>{{ movie.title }}</h3>
+              <p class="movie-description">{{ movie.description }}</p>
+              <p class="movie-genres">
+                <ion-icon name="film" size="small"></ion-icon>
+                {{ getGenresString(movie) }}
+              </p>
+              <p *ngIf="movie.rating" class="movie-rating">
+                <ion-icon name="star"></ion-icon> {{ movie.rating }}/10
+              </p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

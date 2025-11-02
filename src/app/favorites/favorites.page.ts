@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -11,10 +12,13 @@ import {
   IonImg,
   IonButton,
   IonIcon,
- 
+  IonCard,
+  IonCardContent,
   ToastController
 } from '@ionic/angular/standalone';
 import { MovieService } from '../services/movie';
+import { addIcons } from 'ionicons';
+import { heart, heartOutline, pricetagOutline, star, closeCircle, addCircleOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-favorites',
@@ -23,6 +27,7 @@ import { MovieService } from '../services/movie';
   styleUrls: ['./favorites.page.scss'],
   imports: [
     CommonModule,
+    RouterModule,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -32,13 +37,17 @@ import { MovieService } from '../services/movie';
     IonLabel,
     IonImg,
     IonButton,
-    IonIcon
+    IonIcon,
+    IonCard,
+    IonCardContent
   ]
 })
 export class FavoritesPage {
   favorites: any[] = [];
 
-  constructor(private movieService: MovieService, private toastCtrl: ToastController) {}
+  constructor(private movieService: MovieService, private toastCtrl: ToastController) {
+    addIcons({ heart, heartOutline, pricetagOutline, star, closeCircle, addCircleOutline });
+  }
 
   async ngOnInit() {
     this.favorites = await this.movieService.getFavorites();
@@ -54,5 +63,9 @@ export class FavoritesPage {
       color: 'danger'
     });
     await toast.present();
+  }
+
+  trackByMovieId(index: number, movie: any): string {
+    return movie.id || index.toString();
   }
 }

@@ -1,58 +1,91 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title class="ion-text-center"> Playlist</ion-title>
+    <ion-title class="ion-text-center">
+      <ion-icon name="film-outline" style="vertical-align: middle; margin-right: 8px;"></ion-icon>
+      Playlist
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
-
 <ion-content class="ion-padding">
-  <!-- 🔎 Barre de recherche -->
-  <ion-searchbar
-    placeholder="Rechercher un film..."
-    [(ngModel)]="searchTerm"
-    (ionInput)="filterMovies()"
-  ></ion-searchbar>
+  <!-- 🔎 Barre de recherche moderne -->
+  <div class="search-container">
+    <ion-searchbar
+      placeholder="Rechercher un film..."
+      [(ngModel)]="searchTerm"
+      (ionInput)="filterMovies()"
+      animated
+      mode="ios"
+    ></ion-searchbar>
+  </div>
 
-  <!-- 🧩 Filtre par catégorie -->
-  <ion-item>
-    <ion-label>Catégorie</ion-label>
-    <ion-select
-      placeholder="Toutes"
-      [(ngModel)]="selectedCategory"
-      (ionChange)="filterMovies()"
-      interface="popover"
-    >
-      <ion-select-option value="">Toutes</ion-select-option>
-      <ion-select-option
-        *ngFor="let cat of categories"
-        [value]="cat"
-        style="color: black;"
+  <!-- 🧩 Filtre par catégorie avec design amélioré -->
+  <div class="filter-container">
+    <ion-item lines="none" class="filter-item">
+      <ion-icon name="funnel-outline" slot="start" color="primary"></ion-icon>
+      <ion-label>Catégorie</ion-label>
+      <ion-select
+        placeholder="Toutes"
+        [(ngModel)]="selectedCategory"
+        (ionChange)="filterMovies()"
+        interface="popover"
       >
-        {{ cat }}
-      </ion-select-option>
-    </ion-select>
-  </ion-item>
-
-  <!-- 🎞️ Liste des films -->
-  <ion-list>
-    <ion-item *ngFor="let movie of filteredPlaylist">
-      <ion-img
-        [src]="movie.imageUrl"
-        slot="start"
-        style="width: 60px; height: 80px; object-fit: cover;"
-      ></ion-img>
-
-      <ion-label>
-        <h2>{{ movie.title }}</h2>
-        <p>{{ movie.genre?.join(', ') }}</p>
-      </ion-label>
-
-      <ion-icon
-        slot="end"
-        [name]="isFavorite(movie) ? 'heart' : 'heart-outline'"
-        [color]="isFavorite(movie) ? 'danger' : 'medium'"
-        (click)="toggleFavorite(movie); $event.stopPropagation()"
-      ></ion-icon>
+        <ion-select-option value="">Toutes les catégories</ion-select-option>
+        <ion-select-option
+          *ngFor="let cat of categories"
+          [value]="cat"
+        >
+          {{ cat }}
+        </ion-select-option>
+      </ion-select>
     </ion-item>
-  </ion-list>
+  </div>
+
+  <!-- Liste des films avec design de cartes -->
+  <div class="movies-grid">
+    <ion-card *ngFor="let movie of filteredPlaylist; trackBy: trackByMovieId" class="movie-card">
+      <div class="movie-image-container">
+        <ion-img
+          [src]="movie.imageUrl"
+          class="movie-image"
+        ></ion-img>
+        <div class="favorite-overlay">
+          <ion-button
+            fill="clear"
+            class="favorite-button"
+            (click)="toggleFavorite(movie); $event.stopPropagation()"
+          >
+            <ion-icon
+              slot="icon-only"
+              [name]="isFavorite(movie) ? 'heart' : 'heart-outline'"
+              [color]="isFavorite(movie) ? 'danger' : 'light'"
+              class="heart-icon"
+            ></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+      
+      <ion-card-content class="movie-content">
+        <h2 class="movie-title">{{ movie.title }}</h2>
+        <div class="movie-genres">
+          <ion-icon name="pricetag-outline" size="small"></ion-icon>
+          <span>{{ movie.genre?.join(', ') || 'N/A' }}</span>
+        </div>
+        <p class="movie-description" *ngIf="movie.description">
+          {{ movie.description }}
+        </p>
+        <div class="movie-rating" *ngIf="movie.rating">
+          <ion-icon name="star" color="warning"></ion-icon>
+          <span>{{ movie.rating }}/10</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Message si aucun film -->
+  <div *ngIf="filteredPlaylist.length === 0" class="empty-state">
+    <ion-icon name="film-outline" size="large" color="medium"></ion-icon>
+    <h3>Aucun film trouvé</h3>
+    <p>Essayez de modifier vos critères de recherche</p>
+  </div>
 </ion-content>
